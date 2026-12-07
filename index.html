@@ -15253,7 +15253,7 @@ function vQ(id,ses){const q=byId[id];enterQ(id,ses);shownQ=id;
   bar=`<div class="actbar"><div class="abin two"><button class="btn" data-act="showall" aria-expanded="${showAns}">${showAns?'Ẩn đáp án':'Xem đáp án'}</button><button class="btn pri" data-act="submit">Nộp và đối chiếu</button></div></div>`}
  return `<div class="qpage${cls}"><div class="qbody">${head}${inner}</div>${bar}</div>`}
 function vFlash(q){shownQ=null;
- return `<div class="qpage"><div class="qbody"><section class="card fcard"><div class="meta"><b>Câu ${q.id}</b><span>·</span><span>Ch.${q.ch} ${CH[q.ch]}</span><span>·</span><span>${q.pts} điểm</span></div><div class="prompt">${prompt(q)}</div></section>${QK.flip?`<section class="card back"><div class="h2" style="margin-bottom:8px">Các ý của đáp án</div>${backHtml(q)}</section>`:''}</div>${QK.flip?rbar(q.id):`<div class="actbar"><div class="abin two"><button class="btn" data-act="qwrite">Viết bài</button><button class="btn pri" data-act="qflip">Lật thẻ ${IC.arrow}</button></div></div>`}</div>`}
+ return `<div class="qpage"><div class="qbody"><div class="seg" role="group" aria-label="Cách ôn" style="margin-bottom:12px">${[['write','Viết bài'],['card','Lật thẻ']].map(([m,l])=>`<button data-mode="${m}" aria-pressed="${m==='card'}">${l}</button>`).join('')}</div><section class="card fcard"><div class="meta"><b>Câu ${q.id}</b><span>·</span><span>Ch.${q.ch} ${CH[q.ch]}</span><span>·</span><span>${q.pts} điểm</span></div><div class="prompt">${prompt(q)}</div></section>${QK.flip?`<section class="card back"><div class="h2" style="margin-bottom:8px">Các ý của đáp án</div>${backHtml(q)}</section>`:''}</div>${QK.flip?rbar(q.id):`<div class="actbar"><div class="abin two"><button class="btn" data-act="qwrite">Viết bài</button><button class="btn pri" data-act="qflip">Lật thẻ ${IC.arrow}</button></div></div>`}</div>`}
 function submitQ(id){const q=byId[id],T=texts(id,S.d);
  if(!Object.values(T).some(t=>t.trim())&&!(q.fin.length&&Object.values(S.f[id]||{}).some(Boolean))){toast('Bài đang trống. Viết vài ý trước.');return}
  S.g[id]={ov:{},t:Date.now()};tab='ideas';const G=grade(q,withFin(T,S.f[id]),{});(S.h[id]=S.h[id]||[]).push({t:Date.now(),sc:G.score,r:G.tot?G.got/G.tot:0});bump(id);save();qv='check';render();top()}
@@ -15334,7 +15334,7 @@ document.addEventListener('click',e=>{
  if(d.qm){QK.mode=d.qm;render();return}
  if(d.th){theme=d.th==='auto'?(theme==='auto'?(effDark()?'dark':'light'):'auto'):(effDark()?'light':'dark');try{localStorage.setItem(TKEY,theme)}catch(e){}applyTheme();syncSw();if(!$('#sheet').hidden)$('#sheet').innerHTML=sheetHtml();return}
  if(d.tab){tab=d.tab;render();return}
- if(d.mode){if(sesActive()){if(d.mode==='card'){QK.mode='f';QK.flip=true}}else cardMode=d.mode==='card';render();return}
+ if(d.mode){if(sesActive()){if(d.mode==='card'){QK.mode='f';QK.flip=true}else{QK.mode='w';QK.flip=false;render();top();$('#view textarea')?.focus({preventScroll:true});return}}else cardMode=d.mode==='card';render();return}
  if(d.rate){doRate(d.id,d.rate);return}
  const a=d.act;
  if(a==='menu')openMenu();
