@@ -14991,7 +14991,7 @@ const seedLog=()=>{if(Object.keys(S.lg).length)return;for(const id in S.h)for(co
 seedLog();
 const SKEY='luyenthi-sync',SDESC='luyenthi-hdh-sync',API='https://api.github.com';
 let SY=null;try{SY=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){}
-if(!(SY&&SY.tok&&SY.gist))SY=null;
+if(!(SY&&SY.tok&&SY.gist)||window.NOSYNC)SY=null;
 let syncSt={state:SY?'idle':'off',msg:''},syncBusy=false,syncAgain=false,syncDead=false,syncDirty=false,pushT=null,saveT;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(persist,250);syncDirty=true;if(SY&&!syncDead){clearTimeout(pushT);pushT=setTimeout(()=>syncRun('push'),4000)}};
@@ -15112,7 +15112,7 @@ function merge(L,R){L=Object.assign(blank(),L||{});R=Object.assign(blank(),R||{}
 const storeSY=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}};
 const hhmm=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});
 const syncText=()=>syncSt.state==='run'?'Đang đồng bộ…':syncSt.state==='err'?syncSt.msg:SY&&SY.at?'Đã đồng bộ lúc '+hhmm(SY.at):'Chưa đồng bộ';
-const syncHtml=()=>SY?`<div class="sybox"><p class="note sy-st${syncSt.state==='err'?' sy-err':''}" id="sy-msg" role="status">${esc(syncText())}</p><button class="btn sm" data-act="syncnow">Đồng bộ ngay</button><button class="btn sm" data-act="synccopy">Sao chép link cho thiết bị khác</button><button class="btn ghost sm" data-act="syncoff">Tắt trên máy này</button></div>`
+const syncHtml=()=>window.NOSYNC?`<div class="sybox"><p class="note">Bản này chạy trong Claude nên không đồng bộ được. Muốn dùng chung tiến độ giữa điện thoại và laptop, mở bản web: <a href="https://nhatminh1203.github.io/luyen-thi-hdh/" target="_blank" rel="noopener">nhatminh1203.github.io/luyen-thi-hdh</a></p></div>`:SY?`<div class="sybox"><p class="note sy-st${syncSt.state==='err'?' sy-err':''}" id="sy-msg" role="status">${esc(syncText())}</p><button class="btn sm" data-act="syncnow">Đồng bộ ngay</button><button class="btn sm" data-act="synccopy">Sao chép link cho thiết bị khác</button><button class="btn ghost sm" data-act="syncoff">Tắt trên máy này</button></div>`
  :`<div class="sybox"><p class="note">Lưu tiến độ vào GitHub Gist riêng của bạn để dùng chung giữa điện thoại và laptop.</p><a class="lnk" href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Luyen%20thi%20HDH" target="_blank" rel="noopener">Tạo token (chỉ quyền gist) ↗</a><input class="inp" id="sy-tok" type="password" placeholder="Dán token ghp_…" autocomplete="off" aria-label="GitHub token"><button class="btn pri sm" data-act="syncon">Bật đồng bộ</button><p class="note sy-st${syncSt.state==='err'?' sy-err':''}" id="sy-msg" role="status">${esc(syncSt.msg||'')}</p></div>`;
 const paintDot=()=>document.querySelectorAll('[data-act=menu]').forEach(b=>{b.querySelector('.sdot')?.remove();if(syncSt.state==='err')b.insertAdjacentHTML('beforeend',`<i class="sdot" title="${esc(syncSt.msg)}"></i>`)});
 function paintSync(){const b=$('#syncbox');if(b&&!$('#sheet').hidden){const v=$('#sy-tok')?.value;b.innerHTML=syncHtml();if(v&&$('#sy-tok'))$('#sy-tok').value=v}paintDot()}
@@ -15149,7 +15149,7 @@ async function syncEnable(tok){tok=String(tok||'').trim();if(!tok){setSt('off','
   SY={tok,gist:g.id,at:0};storeSY();syncDead=false;syncSt={state:'idle',msg:''};
   await syncRun('pull');if(syncSt.state!=='err')toast('Đã bật đồng bộ.');paintSync()}
  catch(e){setSt('off',e&&e.msg||'Không kết nối được. Kiểm tra mạng rồi thử lại.')}}
-function takeSyncHash(){const m=location.hash.match(/^#sync=([^.]+)\.(\w+)$/);if(!m)return false;
+function takeSyncHash(){if(window.NOSYNC)return false;const m=location.hash.match(/^#sync=([^.]+)\.(\w+)$/);if(!m)return false;
  SY={tok:decodeURIComponent(m[1]),gist:m[2],at:0};storeSY();syncDead=false;syncSt={state:'idle',msg:''};
  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
 const afterLink=()=>syncRun('pull').then(()=>{if(syncSt.state!=='err')toast('Đã nối đồng bộ với thiết bị khác')});
